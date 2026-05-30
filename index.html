@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP & BO 세션 플레이북</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1508;
+    --ink-2:#2f2812;
+    --paper:#f4f1e8;
+    --paper-2:#e9e4d6;
+    --line:#cfc6ac;
+    --accent:#8a6a1c;
+    --accent-2:#bd9436;
+    --mp:#8a6a1c;
+    --bo:#3a6450;
+    --red:#9c3a32;
+    --muted:#6a6147;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(138,106,28,.06), transparent 42%),
+      radial-gradient(circle at 92% 95%, rgba(58,100,80,.05), transparent 42%);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  header{padding:58px 0 32px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:'Space Grotesk',sans-serif;letter-spacing:.3em;text-transform:uppercase;font-size:11.5px;color:var(--accent);font-weight:700}
+  h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(31px,5.4vw,56px);line-height:1.05;letter-spacing:-.02em;margin:13px 0 16px}
+  h1 .em{color:var(--accent);font-style:normal}
+  .lede{font-size:16px;color:var(--muted);max-width:700px;font-weight:300}
+
+  /* 위치 strip */
+  .loc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:26px;font-family:'Space Grotesk',sans-serif;font-size:12px}
+  .loc .step{padding:6px 11px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+  .loc .step.hi{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:500}
+  .loc .ar{color:var(--accent);font-weight:700}
+
+  /* 비교 strip */
+  .cmp{margin-top:26px;border:1px solid var(--ink);display:grid;grid-template-columns:120px 1fr 1fr}
+  @media(max-width:720px){.cmp{grid-template-columns:1fr;font-size:13px}}
+  .cmp>div{padding:11px 16px;border-bottom:1px solid var(--line)}
+  .cmp .rh{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-weight:700}
+  .cmp .ch{font-family:'Noto Serif KR',serif;font-weight:700;font-size:16px}
+  .cmp .mpc{color:var(--mp)}.cmp .boc{color:var(--bo)}
+  .cmp>div:nth-child(3n+2){border-right:1px solid var(--line)}
+  @media(max-width:720px){.cmp .rh{background:var(--paper-2)}.cmp>div:nth-child(3n+2){border-right:none}}
+
+  .secthead{display:flex;align-items:baseline;gap:14px;margin:46px 0 4px}
+  .secthead .badge{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:#fff;padding:4px 12px;border-radius:4px}
+  .secthead.mp .badge{background:var(--mp)}.secthead.bo .badge{background:var(--bo)}
+  .secthead h2{font-family:'Noto Serif KR',serif;font-weight:700;font-size:25px;letter-spacing:-.01em}
+  .secthead .desc{font-size:13px;color:var(--muted);margin:6px 0 20px;font-weight:300;max-width:760px}
+
+  .phase{border:1px solid var(--line);background:rgba(255,255,255,.5);margin-bottom:12px;opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease,border-color .25s}
+  .phase.show{opacity:1;transform:none}
+  .phase.open{border-color:var(--ink)}
+  .phase.mp.open{border-color:var(--mp)}.phase.bo.open{border-color:var(--bo)}
+  .phase-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:18px 24px;cursor:pointer}
+  .phase-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:18px;letter-spacing:-.01em}
+  .phase-title .ic{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;margin-right:10px}
+  .phase.mp .ic{color:var(--mp)}.phase.bo .ic{color:var(--bo)}
+  .chev{font-size:17px;color:var(--muted);transition:transform .3s}
+  .phase.open .chev{transform:rotate(90deg)}
+  .phase.mp.open .chev{color:var(--mp)}.phase.bo.open .chev{color:var(--bo)}
+  .phase-body{max-height:0;overflow:hidden;transition:max-height .42s ease}
+  .phase.open .phase-body{max-height:1200px}
+  .body-inner{padding:2px 24px 24px;border-top:1px dashed var(--line);margin:0 24px}
+  .body-inner ul{list-style:none;margin-top:16px}
+  .body-inner li{font-size:13.5px;padding:5px 0 5px 18px;position:relative;color:var(--ink-2)}
+  .body-inner li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;transform:rotate(45deg)}
+  .phase.mp li::before{background:var(--mp)}.phase.bo li::before{background:var(--bo)}
+  .ex{margin-top:14px;background:var(--ink);color:#ddd6c2;padding:13px 18px;border-radius:3px;font-size:12.5px;font-weight:300}
+  .ex b{color:var(--accent-2);font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.14em;display:block;margin-bottom:5px}
+  .pitfall{margin-top:12px;border-left:3px solid var(--red);background:rgba(156,58,50,.06);padding:12px 18px;font-size:13px;color:var(--ink-2)}
+  .pitfall b{color:var(--red);font-family:'Noto Serif KR',serif}
+
+  /* flow */
+  .flow{margin:46px 0 8px;background:var(--ink);color:var(--paper);padding:26px 28px;border-radius:4px}
+  .flow .bt{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.2em;color:var(--accent-2);font-weight:700;margin-bottom:16px}
+  .bflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+  .bnode{background:rgba(189,148,54,.15);border:1px solid rgba(189,148,54,.42);padding:9px 13px;border-radius:4px;font-weight:500}
+  .bnode small{display:block;font-size:10px;color:#c7b682;font-weight:300;margin-top:2px}
+  .bnode.mpn{background:rgba(138,106,28,.25);border-color:var(--mp)}
+  .bnode.bon{background:rgba(58,100,80,.28);border-color:var(--bo)}
+  .bop{font-family:'Space Grotesk',sans-serif;color:var(--accent-2);font-weight:700;font-size:15px}
+  .bnote{margin-top:14px;font-size:12px;color:#b4ab8f;font-weight:300}
+
+  .critical{margin:36px 0 28px;background:var(--ink);color:var(--paper);border-radius:4px;padding:42px 40px;position:relative;overflow:hidden}
+  .critical::after{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border:1px solid rgba(189,148,54,.22);border-radius:50%}
+  .critical .eyebrow{color:var(--accent-2)}
+  .critical h2{font-family:'Noto Serif KR',serif;font-weight:700;font-size:25px;margin:12px 0 22px;letter-spacing:-.01em}
+  .crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:720px){.crit-grid{grid-template-columns:1fr}.critical{padding:30px 24px}}
+  .crit-card{border:1px solid rgba(244,241,232,.15);padding:19px;border-radius:3px}
+  .crit-card .k{font-family:'Space Grotesk',sans-serif;color:var(--accent-2);font-size:13px;font-weight:700;margin-bottom:8px}
+  .crit-card p{font-size:13.5px;font-weight:300;color:#d4ccb6}
+
+  .questions{margin:28px 0 64px}
+  .questions h3{font-family:'Noto Serif KR',serif;font-size:19px;margin-bottom:14px}
+  .q{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .q .qn{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent);font-size:18px;flex:0 0 auto}
+  .q p{font-size:14.5px;color:var(--ink-2)}
+  footer{padding:24px 0 56px;border-top:2px solid var(--ink);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Diligence Sessions · Management Presentation &amp; Break-Out</div>
+    <h1>MP &amp; BO <span class="em">세션 플레이북</span></h1>
+    <p class="lede">실사의 라이브 세션은 매도인이 정보를 통제하는 무대다. 매수인에게 MP·BO는 '안내받는 투어'가 아니라 가설을 검증하는 심문이어야 한다 — 발표 품질이 아니라 사업 품질을, 구두 확약이 아니라 문서 증거를 본다.</p>
+
+    <div class="loc">
+      <span class="step">IM / Teaser</span><span class="ar">→</span>
+      <span class="step">Data Room</span><span class="ar">→</span>
+      <span class="step hi">MP 세션</span><span class="ar">→</span>
+      <span class="step hi">BO 세션</span><span class="ar">→</span>
+      <span class="step">Findings</span><span class="ar">→</span>
+      <span class="step">SPA / GATE 3</span>
+    </div>
+
+    <div class="cmp">
+      <div class="rh">구분</div><div class="ch mpc">MP · Management Presentation</div><div class="ch boc">BO · Break-Out</div>
+      <div class="rh">목적</div><div>경영진의 equity story 청취 + 경영진 역량 평가</div><div>워크스트림별 가정·미해결 항목 심층 검증</div>
+      <div class="rh">형식</div><div>경영진 주도 전체(plenary) 세션</div><div>분과별 소규모 드릴다운 세션</div>
+      <div class="rh">규모 · 시점</div><div>반나절~1일 · 전 워크스트림 합동, 먼저</div><div>주제별 병렬/순차 · MP 직후</div>
+      <div class="rh">매수인 자세</div><div>가설 청취 + 약한 고리 탐지</div><div>발견 확정 + 원천 자료 확보</div>
+      <div class="rh">산출물</div><div>정제된 follow-up 질문 → BO로 이관</div><div>확정 발견사항 → 가격 · SPA로 이관</div>
+    </div>
+  </header>
+</div>
+
+<div class="wrap">
+
+  <!-- MP SECTION -->
+  <div class="secthead mp"><span class="badge">MP</span><h2>Management Presentation 세션</h2></div>
+  <p class="desc">경영진이 사업을 직접 설명하는 첫 대면. 매수인의 진짜 임무는 정보 수집이 아니라 ① equity story의 약한 고리 탐지와 ② 경영진 역량(특히 keyman 의존도) 평가다.</p>
+  <div id="mp"></div>
+
+  <!-- BO SECTION -->
+  <div class="secthead bo"><span class="badge">BO</span><h2>Break-Out 세션</h2></div>
+  <p class="desc">MP에서 던진 질문을 워크스트림별 분과에서 카운터파트와 1:1로 파고드는 자리. 열린 항목(open item)을 구체적 발견사항으로, 구두 답변을 문서 증거로 전환하는 단계다.</p>
+  <div id="bo"></div>
+
+  <!-- FLOW -->
+  <div class="flow">
+    <div class="bt">SESSION FLOW · 세션이 딜로 수렴하는 경로</div>
+    <div class="bflow">
+      <div class="bnode mpn">MP<small>equity story 청취</small></div>
+      <span class="bop">→</span>
+      <div class="bnode">Open Items<small>검증할 질문 리스트</small></div>
+      <span class="bop">→</span>
+      <div class="bnode bon">BO<small>분과별 드릴다운</small></div>
+      <span class="bop">→</span>
+      <div class="bnode">Follow-up IRL<small>추가 자료 요청</small></div>
+      <span class="bop">→</span>
+      <div class="bnode">Findings<small>확정 발견사항</small></div>
+      <span class="bop">→</span>
+      <div class="bnode">SPA / 가격<small>R&amp;W · CP · 조정</small></div>
+    </div>
+    <div class="bnote">→ MP·BO에서 나온 구두 확약은 그 자체로 증거가 아니다. Follow-up IRL로 문서 백업을 받고, 진술보장(R&amp;W)으로 계약에 못 박아야 비로소 매수인의 자산이 된다.</div>
+  </div>
+
+  <!-- CRITICAL -->
+  <section class="critical">
+    <div class="eyebrow">Mentor's Note · 냉정한 관점</div>
+    <h2>이 세션들은 정보 비대칭과 Deal Fever가 동시에 최고조에 이르는 지점이다</h2>
+    <div class="crit-grid">
+      <div class="crit-card">
+        <div class="k">01 · 무대는 매도인이 짠다</div>
+        <p>MP·BO의 아젠다·자료·발표자를 모두 매도인이 통제한다. 매수인이 경영진 아젠다를 수동적으로 따라가면, 보여주고 싶은 것만 보고 끝난다. 세션 전에 '무엇을 검증·반증할지'를 팀 차원에서 사전 정렬하고, 그 질문으로 세션을 끌고 가라.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">02 · 발표 품질 ≠ 사업 품질</div>
+        <p>세련된 경영진 발표 직후 조직은 '사고 싶어'진다(Deal Fever 가속). 매끄러운 스토리텔링과 검증된 펀더멘털을 분리하라. 발표가 인상적일수록, 오히려 숫자의 근거를 더 차갑게 따져야 한다.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">03 · 경영진은 자산이자 리스크다</div>
+        <p>MP는 keyman 평가의 핵심 기회다. CEO 1인이 모든 답을 하고 2선 경영진이 침묵하면, 그 조직은 인수 후 공백 위험이 크다. 발표 내용만큼 '누가 답하고 누가 못 하는가'를 관찰하라.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">04 · 비답변(non-answer)을 기록하라</div>
+        <p>"그건 추후 자료로 드리겠다", "대략 그렇다" 같은 회피는 가장 중요한 신호다. 매끄럽게 넘어간 질문일수록 별도로 적어 BO·Follow-up IRL의 최우선 항목으로 격상하라. 답하지 못한 질문이 곧 리스크의 위치다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions">
+    <h3>더 나은 방향을 위한 질문</h3>
+    <div class="q"><div class="qn">Q1</div><p>세션 전에 매수인 팀이 <b>검증할 가설·질문을 사전 정렬</b>하고 워크스트림별 역할을 나눴는가, 아니면 경영진이 짠 아젠다를 그대로 따라갈 준비만 돼 있는가?</p></div>
+    <div class="q"><div class="qn">Q2</div><p>FDD에서 드러난 <b>핵심 미해결 항목</b>(예: 특정 연도 EBITDA 급락·SG&amp;A 이상 변동의 회계처리 원인)이 BO 재무 분과의 <b>최우선 질문</b>에 올라 있는가? 시간이 부족하면 무엇을 포기할지 정해두었는가?</p></div>
+    <div class="q"><div class="qn">Q3</div><p>세션에서 나온 구두 답변 중 <b>가격·SPA에 반영돼야 할 것</b>을 누가 책임지고 Follow-up IRL·R&amp;W로 전환하는가? 구두 확약이 문서·계약으로 못 박히지 않으면 그대로 매수인의 위험으로 남는다.</p></div>
+  </section>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>MP &amp; BO Session Playbook · Diligence Fieldwork</span>
+    <span>GATE 3 직전 · Findings → SPA 연계</span>
+  </footer>
+</div>
+
+<script>
+const MP=[
+  {ic:"M1", title:"목적 & 형식", ex:null,
+   li:["경영진 주도 전체(plenary) 세션 — 반나절~1일, 전 워크스트림 합동 참석","사업 전반의 equity story를 경영진이 직접 발표","매수인-경영진의 첫 라이브 대면 — 관계·신뢰의 기준점 형성","목적은 정보 수집이 아니라 '가설 청취 + 약한 고리 탐지'"],
+   pit:"세션을 단순 정보 청취로 규정. 그러면 경영진이 보여주고 싶은 그림만 받아 적고 끝난다."},
+  {ic:"M2", title:"표준 아젠다", ex:null,
+   li:["회사 개요·연혁·지배구조","시장 환경·경쟁 포지셔닝·성장 전략","재무 하이라이트(매출·EBITDA·현금흐름) 및 추세 설명","향후 성장계획·CAPEX·시너지 가설","조직·핵심인력 / 종합 Q&A"],
+   pit:"아젠다를 그대로 수용. 매수인이 보고 싶은 항목(미해결 리스크)을 Q&A에 넣지 못하면 반쪽짜리 세션."},
+  {ic:"M3", title:"매수인 사전준비", ex:"실무 예시 — 데이터룸·FDD 예비검토에서 나온 의문(마진 하락이 구조적인가, 특정 연도 수익성 급락 원인 등)을 질문 리스트로 만들어 워크스트림별로 배분하고, 누가 어떤 답변을 받아낼지 사전 합의한다.",
+   li:["IM·데이터룸 기반 가설/질문 리스트 작성","워크스트림(재무·상업·법무·세무·인사)별 질문 역할 분담","팀 차원에서 '검증/반증 포인트' 사전 합의","경영진 역량 평가 기준(depth·일관성·투명성) 사전 정의"],
+   pit:"개별 검토자가 각자 준비. 팀 사전정렬이 없으면 질문이 중복·산만해지고 핵심 가설을 놓친다."},
+  {ic:"M4", title:"무엇을 검증할 것인가", ex:null,
+   li:["Equity story의 약한 고리 — 가장 낙관적인 가정의 근거","경영진이 반복 강조하는 것 vs 회피·모호하게 넘기는 것","경영진의 depth: 누가 답하고 누가 침묵하는가(keyman 평가)","숫자 간 정합성 — 성장 주장과 투자·원가 가정의 일관성"],
+   pit:"내용만 듣고 '태도·역학'을 관찰하지 않음. 누가 답을 통제하는지가 곧 keyman 리스크의 단서다."},
+  {ic:"M5", title:"산출물", ex:null,
+   li:["정제된 follow-up 질문 리스트 → BO 세션으로 이관","경영진 역량·신뢰성 평가 메모","추가 정보요청(IRL) 1차 도출","비답변(non-answer) 항목 — 최우선 검증 대상으로 분리"],
+   pit:"세션 직후 기록을 미룸. 인상은 빠르게 미화된다 — 당일 비답변·위화감을 즉시 문서화해야 한다."},
+  {ic:"M6", title:"흔한 실패", ex:null,
+   li:["수동적 청취로 일관 — 가설 검증의 기회를 놓침","세련된 발표에 매료되어 Deal Fever 가속","팀 사전정렬 부재로 질문이 산만·중복","비답변을 흘려보냄 — 가장 중요한 신호를 버림"],
+   pit:"위 네 가지가 겹치면 MP는 '매도인의 세일즈 피치'가 되고, 매수인은 검증 없이 호감만 안고 BO로 간다."}
+];
+const BO=[
+  {ic:"B1", title:"목적 & 형식", ex:null,
+   li:["워크스트림별 분과 심층 세션 — MP 직후 진행","소규모로 해당 카운터파트와 1:1 드릴다운","MP·데이터룸의 미해결 항목(open item)을 집중 검증","목적은 '발견 확정 + 원천 자료 확보'"],
+   pit:"BO를 MP의 연장으로만 운영. 일반 설명을 반복하면 정작 가정·숫자의 바닥을 파지 못한다."},
+  {ic:"B2", title:"워크스트림별 브레이크아웃", ex:"실무 예시 — 재무 분과: 정상화 조정·운전자본 계절성·특정 연도 EBITDA/SG&A 이상 변동의 회계처리 원인. 상업 분과: 특수관계자 매출 지속성·거래처 집중·채널 마진. 법무 분과: 전환사채·우선주 처리, 핵심계약의 지배권 변경(COC) 조항.",
+   li:["재무(FDD): 정상화 조정·NWC·Net Debt·이상 변동 규명","상업(CDD): 수요 지속성·거래처 집중·채널/세그먼트 수익성","법무(LDD): 자본구조·핵심계약 COC·소송·인허가","세무·인사·IT/운영 등 분과별 심층 Q&A"],
+   pit:"분과 간 사일로. 한 리스크(예: 특수관계자 매출)가 재무·상업·법무에 걸쳐 있는데 교차 점검을 안 하면 일부만 본다."},
+  {ic:"B3", title:"매수인 사전준비", ex:null,
+   li:["MP에서 도출된 open item 우선순위화(시간은 늘 부족하다)","분과별 시간 배분 및 '포기 가능 항목' 사전 결정","분과 간 교차질문 조율 — 동일 리스크의 다면 검증","원천 자료(계약 원문·GL·인허가증) 요청 목록 준비"],
+   pit:"질문 우선순위 없이 진입. 사소한 항목에 시간을 소진하고 핵심 미해결 항목을 못 다룬 채 세션이 끝난다."},
+  {ic:"B4", title:"무엇을 추출할 것인가", ex:null,
+   li:["Open item → 구체적이고 정량화된 발견사항으로 전환","구두 답변의 문서·데이터 백업 확보(말이 아닌 증거)","Red flag 확정 및 Deal-breaker 여부 판정","가격·조정·SPA 조항으로 번역 가능한 형태로 정리"],
+   pit:"구두 확약을 발견사항으로 수용. '문제없다'는 답은 문서로 뒷받침되기 전까지는 발견사항이 아니다."},
+  {ic:"B5", title:"산출물", ex:null,
+   li:["확정 발견사항(Findings) 및 등급화","추가 정보요청(Follow-up IRL)","SPA 이슈 — R&W·CP·특별면책 후보 항목","가격·조정 인풋 → 밸류에이션·협상팀 전달"],
+   pit:"발견을 보고서에만 남기고 가격·SPA에 미연결. 번역되지 않은 발견은 협상에서 사라진다."},
+  {ic:"B6", title:"흔한 실패", ex:null,
+   li:["질문 우선순위 부재 → 시간 소진, 핵심 미검증","발견을 가격/SPA에 연결하는 책임자 미지정","분과 사일로로 교차 리스크 누락","구두 확약 수용 — 문서 백업·R&W 전환 누락"],
+   pit:"BO가 형식적 Q&A로 끝나면, 비싸게 모은 카운터파트 접근 기회를 그대로 날리는 셈이다."}
+];
+
+function render(arr, mountId, cls){
+  const mount=document.getElementById(mountId);
+  arr.forEach((p,i)=>{
+    const wrap=document.createElement('div');
+    wrap.id=mountId+i;
+    const ex=p.ex?`<div class="ex"><b>실무 예시</b>${p.ex}</div>`:'';
+    wrap.innerHTML=`
+    <div class="phase ${cls}">
+      <div class="phase-head">
+        <div class="phase-title"><span class="ic">${p.ic}</span>${p.title}</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="phase-body"><div class="body-inner">
+        <ul>${p.li.map(x=>`<li>${x}</li>`).join('')}</ul>
+        ${ex}
+        <div class="pitfall"><b>흔한 실패</b> · ${p.pit}</div>
+      </div></div>
+    </div>`;
+    mount.appendChild(wrap);
+    const phase=wrap.querySelector('.phase');
+    wrap.querySelector('.phase-head').onclick=()=>phase.classList.toggle('open');
+  });
+}
+render(MP,'mp','mp');
+render(BO,'bo','bo');
+
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('show'),50);io.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll('.phase').forEach(el=>io.observe(el));
+setTimeout(()=>{document.querySelector('#mp0 .phase').classList.add('open');document.querySelector('#bo0 .phase').classList.add('open');},400);
+</script>
+</body>
+</html>
